@@ -1,0 +1,35 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:15
+    container_name: nest_prisma_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: leaderboard_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nest_prisma_api
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://postgres@db:5432/rnd?schema=public
+      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+      NODE_ENV: production
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./logs:/app/logs
+    command: sh -c "npx prisma migrate deploy && npm run start:prod"
+
+volumes:
+  db_data:
